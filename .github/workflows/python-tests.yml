@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - ci_*
+      - bfp-b2v2-runner-a5e05d1cc172
     paths-ignore:
       - "js/**"
       - "api-inference-community/**"
@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python-version: ["3.6", "3.9"]
@@ -49,15 +49,15 @@ jobs:
           fi
 
   build_pytorch:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
     - uses: actions/checkout@v2
 
-    - name: Set up Python ${{ matrix.python-version }}
+    - name: Set up Python 3.9
       uses: actions/setup-python@v2
       with:
-        python-version: ${{ matrix.python-version }}
+        python-version: "3.9"
 
     - name: Install dependencies
       run: |
@@ -67,15 +67,15 @@ jobs:
     - run: pytest -sv ./tests/test_hubmixin*
 
   build_tensorflow:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
     - uses: actions/checkout@v2
 
-    - name: Set up Python ${{ matrix.python-version }}
+    - name: Set up Python 3.9
       uses: actions/setup-python@v2
       with:
-        python-version: ${{ matrix.python-version }}
+        python-version: "3.9"
 
     - name: Install dependencies
       run: |
@@ -86,7 +86,7 @@ jobs:
     - run: pytest -sv ./tests/test_keras*
 
   tests_lfs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
     - uses: actions/checkout@v2
