@@ -43,7 +43,6 @@ jobs:
           if [[ "${{ matrix.test_repository }}" == "Repository only" ]]
           then
             pytest --log-cli-level=INFO -sv ./tests/test_repository.py -k RepositoryTest
-          
           else
             pytest --log-cli-level=INFO -sv ./tests/ -k 'not RepositoryTest'
           fi
@@ -54,10 +53,10 @@ jobs:
     steps:
     - uses: actions/checkout@v2
 
-    - name: Set up Python ${{ matrix.python-version }}
+    - name: Set up Python 3.9
       uses: actions/setup-python@v2
       with:
-        python-version: ${{ matrix.python-version }}
+        python-version: "3.9"
 
     - name: Install dependencies
       run: |
@@ -72,10 +71,10 @@ jobs:
     steps:
     - uses: actions/checkout@v2
 
-    - name: Set up Python ${{ matrix.python-version }}
+    - name: Set up Python 3.9
       uses: actions/setup-python@v2
       with:
-        python-version: ${{ matrix.python-version }}
+        python-version: "3.9"
 
     - name: Install dependencies
       run: |
