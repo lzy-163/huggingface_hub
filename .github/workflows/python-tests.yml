@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python-version: ["3.6", "3.9"]
@@ -28,6 +28,13 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
+      - name: Provide legacy CPython in the runner tool cache
+        if: matrix.python-version == '3.6'
+        run: |
+          target="$RUNNER_TOOL_CACHE/Python/3.6.13/x64"
+          "$CONDA/bin/conda" create -y --override-channels -c conda-forge -p "$target" python=3.6.13 pip
+          "$target/bin/python" -V
+          touch "$target.complete"
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v2
         with:
@@ -36,6 +43,8 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt install -y libsndfile1-dev
+          echo "pyarrow<21" > "$RUNNER_TEMP/constraints.txt"
+          export PIP_CONSTRAINT="$RUNNER_TEMP/constraints.txt"
           pip install --upgrade pip
           pip install .[testing]
 
@@ -49,11 +58,18 @@ jobs:
           fi
 
   build_pytorch:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
     - uses: actions/checkout@v2
 
+    - name: Provide legacy CPython in the runner tool cache
+      if: matrix.python-version == '3.6'
+      run: |
+        target="$RUNNER_TOOL_CACHE/Python/3.6.13/x64"
+        "$CONDA/bin/conda" create -y --override-channels -c conda-forge -p "$target" python=3.6.13 pip
+        "$target/bin/python" -V
+        touch "$target.complete"
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v2
       with:
@@ -61,17 +77,26 @@ jobs:
 
     - name: Install dependencies
       run: |
+        echo "pyarrow<21" > "$RUNNER_TEMP/constraints.txt"
+        export PIP_CONSTRAINT="$RUNNER_TEMP/constraints.txt"
         pip install --upgrade pip
         pip install .[testing,torch]
 
     - run: pytest -sv ./tests/test_hubmixin*
 
   build_tensorflow:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
     - uses: actions/checkout@v2
 
+    - name: Provide legacy CPython in the runner tool cache
+      if: matrix.python-version == '3.6'
+      run: |
+        target="$RUNNER_TOOL_CACHE/Python/3.6.13/x64"
+        "$CONDA/bin/conda" create -y --override-channels -c conda-forge -p "$target" python=3.6.13 pip
+        "$target/bin/python" -V
+        touch "$target.complete"
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v2
       with:
@@ -80,13 +105,15 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt install -y graphviz
+        echo "pyarrow<21" > "$RUNNER_TEMP/constraints.txt"
+        export PIP_CONSTRAINT="$RUNNER_TEMP/constraints.txt"
         pip install --upgrade pip
         pip install .[testing,tensorflow]
 
     - run: pytest -sv ./tests/test_keras*
 
   tests_lfs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
     - uses: actions/checkout@v2
@@ -102,6 +129,8 @@ jobs:
 
     - name: Install dependencies
       run: |
+        echo "pyarrow<21" > "$RUNNER_TEMP/constraints.txt"
+        export PIP_CONSTRAINT="$RUNNER_TEMP/constraints.txt"
         pip install --upgrade pip
         pip install .[testing]
 
